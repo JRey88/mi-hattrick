@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112f2b">
+  <meta name="description" content="Panel personal para planificar tu equipo de Hattrick desde el celular.">
+  <title>Mi Hattrick · Panel personal</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./logic.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">⚽</span><div><strong>Mi Hattrick</strong><small>Tu centro de mando</small></div></div>
+    <span class="privacy">Datos en este dispositivo</span>
+  </header>
+  <div class="shell">
+    <nav class="nav" aria-label="Secciones">
+      <button class="active" data-view="inicio">Inicio</button>
+      <button data-view="plantilla">Plantilla</button>
+      <button data-view="juveniles">Juveniles</button>
+      <button data-view="entrenamiento">Entrenamiento</button>
+      <button data-view="caja">Caja</button>
+      <button data-view="fuentes">Fuentes y datos</button>
+    </nav>
+    <main>
+      <section id="inicio" class="view active">
+        <div class="hero"><div><p class="eyebrow">Panel personal</p><h1>Decide con los números a mano.</h1><p>Consulta tu equipo, planifica entrenamientos y sigue a tus juveniles desde el celular.</p></div><button class="primary" data-go="fuentes">Importar datos</button></div>
+        <div class="metrics">
+          <article><small>Último respaldo</small><strong id="metric-date">Sin datos</strong><span id="metric-team">Importa un HRF para comenzar</span></article>
+          <article><small>Plantilla</small><strong id="metric-players">0</strong><span>jugadores en el respaldo</span></article>
+          <article><small>Academia</small><strong id="metric-youth">0</strong><span>juveniles en el respaldo</span></article>
+          <article><small>Operaciones</small><strong id="metric-profit">0</strong><span>resultado neto registrado</span></article>
+        </div>
+        <div class="grid-two">
+          <article class="panel"><div class="panel-head"><h2>Próximos juveniles</h2><button class="text-button" data-go="juveniles">Ver todos</button></div><div id="home-youth" class="stack empty">Importa un respaldo para ver la academia.</div></article>
+          <article class="panel"><div class="panel-head"><h2>Planes de entrenamiento</h2><button class="text-button" data-go="entrenamiento">Planificar</button></div><div id="home-training" class="stack empty">Añade un plan para ver su avance estimado.</div></article>
+        </div>
+      </section>
+
+      <section id="plantilla" class="view">
+        <div class="section-head"><div><p class="eyebrow">Primer equipo</p><h1>Plantilla</h1><p>Una vista rápida del último respaldo que importaste.</p></div><span id="roster-source" class="pill">Sin respaldo</span></div>
+        <label class="search">Buscar jugador <input id="player-search" type="search" placeholder="Nombre o especialidad"></label>
+        <div id="player-list" class="card-grid"></div>
+      </section>
+
+      <section id="juveniles" class="view">
+        <div class="section-head"><div><p class="eyebrow">Academia</p><h1>Juveniles</h1><p>Fechas de promoción y registro de ojeadores.</p></div><span id="youth-source" class="pill">Sin respaldo</span></div>
+        <div class="grid-two">
+          <article class="panel"><h2>Calculadora de promoción</h2><p class="muted">La edad en Hattrick usa años de 112 días. Para promocionar se requieren 17 años y 112 días en la academia.</p>
+            <form id="promotion-form" class="form-grid">
+              <label>Edad: años<input name="years" type="number" min="0" max="30" value="16" required></label>
+              <label>Edad: días<input name="days" type="number" min="0" max="111" value="0" required></label>
+              <label>Ingreso a la academia<input name="arrival" type="date" required></label>
+              <label>Fecha de referencia<input name="asof" type="date" required></label>
+              <button class="primary" type="submit">Calcular fecha</button>
+            </form><div id="promotion-result" class="result" role="status"></div>
+          </article>
+          <article class="panel"><h2>Registrar ojeador</h2><p class="muted">Guarda tus candidatos actuales con la información que tengas.</p>
+            <form id="scout-form" class="form-grid">
+              <label class="wide">Nombre<input name="name" required maxlength="80" placeholder="Nombre del juvenil"></label>
+              <label>Edad: años<input name="years" type="number" min="0" max="30" value="15" required></label>
+              <label>Edad: días<input name="days" type="number" min="0" max="111" value="0" required></label>
+              <label>Estrellas<input name="stars" type="number" min="0" max="10" step="0.5" placeholder="Opcional"></label>
+              <label>Especialidad<input name="specialty" maxlength="50" placeholder="Opcional"></label>
+              <label class="wide">Nota<input name="note" maxlength="240" placeholder="Potencial, habilidad por revelar..."></label>
+              <button class="primary" type="submit">Guardar candidato</button>
+            </form>
+          </article>
+        </div>
+        <h2 class="subhead">Juveniles del respaldo</h2><div id="youth-list" class="card-grid"></div>
+        <h2 class="subhead">Candidatos anotados</h2><div id="scout-list" class="card-grid"></div>
+      </section>
+
+      <section id="entrenamiento" class="view">
+        <div class="section-head"><div><p class="eyebrow">Planificación</p><h1>Entrenamiento</h1><p>Organiza minutos y estima semanas con tus propias hipótesis.</p></div></div>
+        <div class="grid-two">
+          <article class="panel"><h2>Nuevo plan</h2><p class="muted">La estimación usa los minutos efectivos de la semana, con un máximo de 90. Las semanas por nivel las introduces tú.</p>
+            <form id="training-form" class="form-grid">
+              <label class="wide">Jugador<input name="name" list="roster-names" required maxlength="80" placeholder="Escribe o elige un jugador"><datalist id="roster-names"></datalist></label>
+              <label>Habilidad<select name="skill"><option>Portería</option><option>Defensa</option><option>Jugadas</option><option>Lateral</option><option>Pases</option><option>Anotación</option><option>Balón parado</option></select></label>
+              <label>Nivel actual<input name="current" type="number" min="0" max="30" step="0.1" required></label>
+              <label>Nivel meta<input name="target" type="number" min="0" max="30" step="0.1" required></label>
+              <label>Semanas por nivel a 90 min<input name="weeks" type="number" min="0.1" max="100" step="0.1" required></label>
+              <label>Minutos en liga<input name="league" type="number" min="0" max="120" value="90" required></label>
+              <label>Minutos en copa/amistoso<input name="other" type="number" min="0" max="120" value="0" required></label>
+              <button class="primary" type="submit">Guardar plan</button>
+            </form><div id="training-result" class="result" role="status"></div>
+          </article>
+          <article class="panel"><h2>Cómo leer la estimación</h2><ol class="explainer"><li>Indica los minutos en posición entrenable durante la semana.</li><li>Los minutos efectivos se limitan a 90.</li><li>El plazo se calcula con tus semanas por nivel, ajustadas por minutos.</li></ol><p class="muted">Es una simulación lineal para comparar planes. La velocidad real depende de edad, cuerpo técnico, intensidad, condición y reglas actuales del juego.</p></article>
+        </div>
+        <h2 class="subhead">Planes guardados</h2><div id="training-list" class="card-grid"></div>
+      </section>
+
+      <section id="caja" class="view">
+        <div class="section-head"><div><p class="eyebrow">Economía</p><h1>Caja y transferencias</h1><p>Registra compras, ventas y costos para ver el resultado neto.</p></div></div>
+        <div class="grid-two">
+          <article class="panel"><h2>Registrar operación</h2><form id="deal-form" class="form-grid">
+            <label class="wide">Jugador o concepto<input name="name" required maxlength="80"></label>
+            <label>Compra<input name="buy" type="number" min="0" step="1" value="0" required></label>
+            <label>Venta<input name="sell" type="number" min="0" step="1" value="0" required></label>
+            <label>Comisiones<input name="fees" type="number" min="0" step="1" value="0" required></label>
+            <label>Otros costos<input name="other" type="number" min="0" step="1" value="0" required></label>
+            <button class="primary" type="submit">Guardar operación</button>
+          </form><div id="deal-result" class="result" role="status"></div></article>
+          <article class="panel"><h2>Resumen</h2><div class="summary-line"><span>Invertido</span><strong id="sum-buy">0</strong></div><div class="summary-line"><span>Recibido</span><strong id="sum-sell">0</strong></div><div class="summary-line"><span>Comisiones y costos</span><strong id="sum-costs">0</strong></div><div class="summary-line total"><span>Resultado neto</span><strong id="sum-net">0</strong></div><p class="muted">Usa una sola moneda por operación. Los importes son los que tú registras; esta pantalla no consulta el mercado.</p></article>
+        </div>
+        <h2 class="subhead">Operaciones guardadas</h2><div id="deal-list" class="card-grid"></div>
+      </section>
+
+      <section id="fuentes" class="view">
+        <div class="section-head"><div><p class="eyebrow">Biblioteca y respaldo</p><h1>Fuentes y datos</h1><p>Importa información reciente y conserva una copia de tus registros.</p></div></div>
+        <div class="grid-two">
+          <article class="panel"><h2>Importar HRF</h2><p class="muted">Selecciona un respaldo de Hattrick Organizer. La app lee el archivo en tu dispositivo; no lo envía a un servidor.</p><label class="file-label">Archivo .hrf<input id="hrf-file" type="file" accept=".hrf,text/plain"></label><div id="import-status" class="result" role="status"></div><p class="muted">El nuevo HRF reemplaza la vista del equipo y academia. Tus candidatos, planes y operaciones siguen guardados.</p></article>
+          <article class="panel"><h2>Copia de seguridad</h2><p class="muted">Descarga tus datos como JSON para recuperarlos en otro teléfono o navegador.</p><div class="actions"><button id="export-data" class="primary">Descargar copia</button><label class="file-label">Restaurar copia JSON<input id="json-file" type="file" accept=".json,application/json"></label></div><div id="backup-status" class="result" role="status"></div></article>
+        </div>
+        <article class="panel sources"><h2>Material analizado</h2><p class="muted">Estas fuentes se usan para diseñar la app. Los documentos personales originales no forman parte del sitio publicado.</p><div class="source-grid">
+          <div><h3>Hojas de cálculo</h3><p>BIBLIA HATTRICK LOKITOS, EXCEL HATTRICK, CUENTAS, scout u17 y juveniles camerun.</p></div>
+          <div><h3>Guías</h3><p>Guía general, guía de juveniles, planes de equipo a largo plazo, inicio de equipo y plantilla U17.</p></div>
+          <div><h3>Respaldos</h3><p>14 archivos HRF de Hattrick Organizer, fechados entre agosto y diciembre de 2022.</p></div>
+        </div><p class="muted">Las hojas contienen principalmente registros y notas. Las fórmulas encontradas son escasas y no forman una calculadora completa. Los datos de 2022 son históricos.</p></article>
+      </section>
+    </main>
+  </div>
+  <footer>Proyecto personal de planificación para Hattrick · Los datos se guardan en este navegador.</footer>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Datos personales y respaldos del juego
+*.hrf
+*.xlsx
+*.docx
+*.json
+node_modules/
