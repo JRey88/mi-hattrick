@@ -48,6 +48,32 @@
     return Math.ceil((values[1] - values[0]) * values[2] * 90 / values[3]);
   }
 
+  function sublevelDistance(current, target) {
+    const a = Number(current), b = Number(target);
+    if (![a, b].every(Number.isFinite) || a < 0 || b <= a || b > 30) return null;
+    return { remaining: Number((b - a).toFixed(4)), nextVisible: Number((Math.floor(a) + 1 - a).toFixed(4)) };
+  }
+
+  function ageFactor(age) {
+    const value = Number(age);
+    return Number.isInteger(value) && value >= 17 && value <= 50 ? 54 / (value + 37) : null;
+  }
+
+  function tradingPerSlot(buy, sell, fees, weeklySalary, weeks, slots) {
+    const values = [buy, sell, fees, weeklySalary, weeks, slots].map(Number);
+    if (!values.every(Number.isFinite) || values.slice(0, 4).some(v => v < 0) || values[4] <= 0 || values[5] <= 0) return null;
+    const net = values[1] - values[0] - values[2] - values[3] * values[4];
+    return { net, perSlotWeek: net / values[4] / values[5] };
+  }
+
+  function stadiumOccupancy(capacity, attendances) {
+    const seats = Number(capacity);
+    const values = attendances.map(Number);
+    if (!Number.isInteger(seats) || seats <= 0 || !values.length || !values.every(v => Number.isInteger(v) && v >= 0 && v <= seats)) return null;
+    const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+    return { average, percent: 100 * average / seats };
+  }
+
   function netResult(buy, sell, fees = 0, other = 0) {
     const values = [buy, sell, fees, other].map(Number);
     if (!values.every(Number.isFinite) || values.some(v => v < 0)) return null;
@@ -88,7 +114,7 @@
     return { version: 1, date: snapshotDate, team: sections.basics.teamName || "", season: sections.basics.season || "", players, youth };
   }
 
-  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, netResult, parseHrf };
+  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, sublevelDistance, ageFactor, tradingPerSlot, stadiumOccupancy, netResult, parseHrf };
   root.HattrickLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -138,11 +138,18 @@
   $("training-form").addEventListener("submit", event => {
     event.preventDefault(); const form = event.currentTarget;
     const minutes = L.trainingMinutes(field(form, "league"), field(form, "other"));
-    const estimate = minutes.effective ? L.trainingEstimate(field(form, "current"), field(form, "target"), field(form, "weeks"), minutes.effective) : null;
+    const estimate = minutes?.effective ? L.trainingEstimate(field(form, "current"), field(form, "target"), field(form, "weeks"), minutes.effective) : null;
     if (!minutes || (minutes.effective && estimate === null)) { show("training-result", "Revisa niveles y minutos.", true); return; }
     state.plans.push({ id: uid(), name: field(form, "name"), skill: field(form, "skill"), current: Number(field(form, "current")), target: Number(field(form, "target")), weeks: Number(field(form, "weeks")), effective: minutes.effective, excess: minutes.excess, estimate });
     save(); render(); show("training-result", estimate === null ? "Plan guardado. Añade minutos para estimar el plazo." : "Plan guardado: " + estimate + " semanas estimadas.");
     form.reset();
+  });
+  $("sublevel-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const result = L.sublevelDistance(field(form, "current"), field(form, "target"));
+    const factor = L.ageFactor(field(form, "age"));
+    if (!result || factor === null) { show("sublevel-result", "Revisa los niveles y la edad.", true); return; }
+    show("sublevel-result", "Faltan " + result.remaining.toFixed(2) + " niveles para la meta y " + result.nextVisible.toFixed(2) + " para el próximo nivel visible. Factor teórico de edad: " + factor.toFixed(4) + ".");
   });
   $("deal-form").addEventListener("submit", event => {
     event.preventDefault(); const form = event.currentTarget;
@@ -151,6 +158,20 @@
     if (net === null) { show("deal-result", "Revisa los importes.", true); return; }
     state.deals.push({ id: uid(), name: field(form, "name"), buy, sell, fees, other });
     save(); render(); show("deal-result", "Operación guardada. Resultado neto: " + number(net)); form.reset();
+  });
+  $("slot-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const result = L.tradingPerSlot(field(form, "buy"), field(form, "sell"), field(form, "fees"), field(form, "salary"), field(form, "weeks"), field(form, "slots"));
+    if (!result) { show("slot-result", "Revisa los importes, semanas y plazas.", true); return; }
+    show("slot-result", "Beneficio neto: " + number(result.net) + ". Por plaza y semana: " + new Intl.NumberFormat("es", { maximumFractionDigits: 2 }).format(result.perSlotWeek) + ".");
+  });
+  $("stadium-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const raw = field(form, "attendances");
+    const parts = raw.split(/[,;\n]+/).map(value => value.trim());
+    const result = parts.every(value => /^\d+$/.test(value)) ? L.stadiumOccupancy(field(form, "capacity"), parts) : null;
+    if (!result) { show("stadium-result", "Usa asistencias enteras, separadas por comas y no mayores que la capacidad.", true); return; }
+    show("stadium-result", "Media: " + new Intl.NumberFormat("es", { maximumFractionDigits: 1 }).format(result.average) + " espectadores. Ocupación: " + result.percent.toFixed(2) + " %.");
   });
   $("hrf-file").addEventListener("change", async event => {
     const file = event.target.files?.[0]; if (!file) return;

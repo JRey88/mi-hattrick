@@ -92,6 +92,14 @@
           </article>
           <article class="panel"><h2>Cómo leer la estimación</h2><ol class="explainer"><li>Indica los minutos en posición entrenable durante la semana.</li><li>Los minutos efectivos se limitan a 90.</li><li>El plazo se calcula con tus semanas por nivel, ajustadas por minutos.</li></ol><p class="muted">Es una simulación lineal para comparar planes. La velocidad real depende de edad, cuerpo técnico, intensidad, condición y reglas actuales del juego.</p></article>
         </div>
+        <article class="panel sources"><h2>Subniveles y edad</h2><p class="muted">Compara la distancia al próximo nivel visible. El factor de edad procede del modelo histórico de Work y se muestra como referencia teórica; por sí solo no predice semanas.</p>
+          <form id="sublevel-form" class="form-grid">
+            <label>Nivel registrado<input name="current" type="number" min="0" max="29.99" step="0.01" required placeholder="15.64"></label>
+            <label>Nivel objetivo<input name="target" type="number" min="0.01" max="30" step="0.01" required placeholder="16"></label>
+            <label>Edad en años<input name="age" type="number" min="17" max="50" step="1" required placeholder="28"></label>
+            <button class="primary" type="submit">Calcular distancia</button>
+          </form><div id="sublevel-result" class="result" role="status"></div>
+        </article>
         <h2 class="subhead">Planes guardados</h2><div id="training-list" class="card-grid"></div>
       </section>
 
@@ -108,6 +116,26 @@
           </form><div id="deal-result" class="result" role="status"></div></article>
           <article class="panel"><h2>Resumen</h2><div class="summary-line"><span>Invertido</span><strong id="sum-buy">0</strong></div><div class="summary-line"><span>Recibido</span><strong id="sum-sell">0</strong></div><div class="summary-line"><span>Comisiones y costos</span><strong id="sum-costs">0</strong></div><div class="summary-line total"><span>Resultado neto</span><strong id="sum-net">0</strong></div><p class="muted">Usa una sola moneda por operación. Los importes son los que tú registras; esta pantalla no consulta el mercado.</p></article>
         </div>
+        <div class="grid-two sources">
+          <article class="panel"><h2>Beneficio por plaza de entrenamiento</h2><p class="muted">Modelo de comparación: venta − compra − comisiones − salarios del período, dividido entre semanas y plazas usadas.</p>
+            <form id="slot-form" class="form-grid">
+              <label>Compra<input name="buy" type="number" min="0" step="1" required></label>
+              <label>Venta<input name="sell" type="number" min="0" step="1" required></label>
+              <label>Comisiones<input name="fees" type="number" min="0" step="1" value="0" required></label>
+              <label>Salario semanal<input name="salary" type="number" min="0" step="1" value="0" required></label>
+              <label>Semanas<input name="weeks" type="number" min="0.1" step="0.1" required></label>
+              <label>Plazas usadas<input name="slots" type="number" min="0.1" step="0.1" value="1" required></label>
+              <button class="primary" type="submit">Calcular beneficio</button>
+            </form><div id="slot-result" class="result" role="status"></div>
+          </article>
+          <article class="panel"><h2>Ocupación del estadio</h2><p class="muted">Introduce la capacidad y las asistencias, separadas por comas. Calcula promedio y porcentaje ocupado.</p>
+            <form id="stadium-form" class="form-grid">
+              <label>Capacidad<input name="capacity" type="number" min="1" step="1" required></label>
+              <label class="wide">Asistencias<input name="attendances" required placeholder="72000, 65497, 67000"></label>
+              <button class="primary" type="submit">Calcular ocupación</button>
+            </form><div id="stadium-result" class="result" role="status"></div>
+          </article>
+        </div>
         <h2 class="subhead">Operaciones guardadas</h2><div id="deal-list" class="card-grid"></div>
       </section>
 
@@ -121,6 +149,7 @@
           <div><h3>Hojas de cálculo</h3><p>BIBLIA HATTRICK LOKITOS, EXCEL HATTRICK, CUENTAS, scout u17 y juveniles camerun.</p></div>
           <div><h3>Guías</h3><p>Guía general, guía de juveniles, planes de equipo a largo plazo, inicio de equipo y plantilla U17.</p></div>
           <div><h3>Respaldos</h3><p>14 archivos HRF de Hattrick Organizer, fechados entre agosto y diciembre de 2022.</p></div>
+          <div><h3>Investigación de Work</h3><p>Registro histórico de febrero de 2026 con subniveles, entrenamiento, táctica, estadio y modelos teóricos. Los originales y las capturas siguen en una carpeta privada.</p></div>
         </div><p class="muted">Las hojas contienen principalmente registros y notas. Las fórmulas encontradas son escasas y no forman una calculadora completa. Los datos de 2022 son históricos.</p></article>
       </section>
     </main>
