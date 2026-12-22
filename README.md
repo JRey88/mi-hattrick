@@ -5,6 +5,7 @@ Web app personal, adaptable al celular y preparada para GitHub Pages. Abre
 
 ## Funciones
 
+- Abre tu cuenta de Hattrick desde el panel Mi club y guarda un estado fechado del equipo en este navegador.
 - Importa un respaldo `.hrf` de Hattrick Organizer y muestra plantilla y academia.
 - Calcula la primera fecha de promoción de un juvenil a partir de edad y fecha de ingreso.
 - Guarda candidatos observados por ojeadores.
@@ -17,12 +18,18 @@ Los datos importados se guardan en el navegador mediante `localStorage`. No hay
 cuenta ni sincronización automática. Cada navegador o dispositivo tiene su
 propia copia: usa la descarga JSON para trasladar o respaldar los datos.
 
+El panel Mi club enlaza a la web oficial de Hattrick. No solicita contraseñas ni
+lee la sesión de Hattrick. La actualización automática de datos privados
+requiere acceso CHPP aprobado por Hattrick; el estado manual y los respaldos
+HRF conservan su fecha para distinguirlos de los datos actuales.
+
 ## Fuentes y alcance
 
 La carpeta local `C:\Users\Usuario\Documents\HATTRICK` contiene cinco
 libros de Excel, cinco documentos de Word, catorce respaldos HRF y material
-gráfico. Las hojas son principalmente registros, notas y referencias; contienen
-pocas fórmulas reutilizables. Los HRF disponibles son de 2022 y sirven como
+gráfico. El archivo ZIP adicional, guardado solo en `privado/`, incluye hojas
+con cálculos sobre entrenamiento y valoración. Sus fórmulas requieren revisión
+antes de implementarse como calculadoras. Los HRF disponibles son de 2022 y sirven como
 ejemplo de importación, no como estado actual del equipo. Ningún archivo
 personal se incluye en esta web app.
 

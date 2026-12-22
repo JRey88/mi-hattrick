@@ -2,7 +2,7 @@
   "use strict";
   const L = window.HattrickLogic;
   const KEY = "mi-hattrick-v1";
-  const empty = () => ({ snapshot: null, scouts: [], plans: [], deals: [] });
+  const empty = () => ({ snapshot: null, clubStatus: null, scouts: [], plans: [], deals: [] });
   let state = read();
   const $ = id => document.getElementById(id);
   const number = value => new Intl.NumberFormat("es").format(Number(value) || 0);
@@ -57,6 +57,27 @@
     });
     const plansBox = $("home-training"); clear(plansBox, state.plans.length ? "" : "Añade un plan para ver su avance estimado.");
     state.plans.slice(-4).reverse().forEach(item => { const row = node("div", "mini-row"); row.append(node("strong", "", item.name), node("span", "", item.estimate === null ? "Sin minutos" : item.estimate + " semanas")); plansBox.append(row); });
+  }
+  function renderClub() {
+    const snapshot = state.snapshot;
+    const status = state.clubStatus;
+    $("club-hrf-date").textContent = snapshot ? dateLabel(snapshot.date) : "Sin datos";
+    $("club-hrf-players").textContent = number(snapshot?.players?.length);
+    $("club-hrf-youth").textContent = number(snapshot?.youth?.length);
+    $("club-manual-date").textContent = status?.date ? dateLabel(status.date) : "Sin datos";
+    const box = $("club-status"); clear(box, status ? "" : "Todavía no has anotado el estado actual.");
+    if (!status) return;
+    const rows = [
+      ["Fecha", dateLabel(status.date)], ["Posición en liga", status.position],
+      ["Jugadores", status.players], ["Juveniles", status.youth],
+      ["Espíritu", status.spirit], ["Confianza", status.confidence],
+      ["Entrenamiento", status.training], ["Entreno principal", status.trainingPercent === null ? null : status.trainingPercent + " %"],
+      ["Condición", status.staminaPercent === null ? null : status.staminaPercent + " %"],
+      ["Intensidad", status.intensityPercent === null ? null : status.intensityPercent + " %"]
+    ];
+    rows.filter(([, value]) => value !== null && value !== "" && value !== undefined).forEach(([label, value]) => {
+      const row = node("div", "mini-row"); row.append(node("strong", "", label), node("span", "", value)); box.append(row);
+    });
   }
   function renderPlayers() {
     const snapshot = state.snapshot;
@@ -119,10 +140,23 @@
       card.append(removeButton("deals", item.id)); target.append(card);
     });
   }
-  function render() { renderHome(); renderPlayers(); renderYouth(); renderTraining(); renderDeals(); }
+  function render() { renderHome(); renderClub(); renderPlayers(); renderYouth(); renderTraining(); renderDeals(); }
 
   $("player-search").addEventListener("input", renderPlayers);
   $("promotion-form").elements.namedItem("asof").value = localToday();
+  $("club-form").elements.namedItem("date").value = localToday();
+  $("club-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const optionalNumber = name => field(form, name) === "" ? null : Number(field(form, name));
+    const date = field(form, "date");
+    if (!L.dateOnly(date)) { show("club-result", "Revisa la fecha.", true); return; }
+    state.clubStatus = {
+      date, position: optionalNumber("position"), players: optionalNumber("players"), youth: optionalNumber("youth"),
+      spirit: field(form, "spirit"), confidence: field(form, "confidence"), training: field(form, "training"),
+      trainingPercent: optionalNumber("trainingPercent"), staminaPercent: optionalNumber("staminaPercent"), intensityPercent: optionalNumber("intensityPercent")
+    };
+    save(); render(); show("club-result", "Estado guardado con fecha " + dateLabel(date) + ".");
+  });
   $("promotion-form").addEventListener("submit", event => {
     event.preventDefault(); const form = event.currentTarget;
     const result = L.promotion(field(form, "years"), field(form, "days"), field(form, "arrival"), field(form, "asof"));

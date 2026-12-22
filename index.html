@@ -9,6 +9,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./club.css">
   <script src="./logic.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -20,6 +21,7 @@
   <div class="shell">
     <nav class="nav" aria-label="Secciones">
       <button class="active" data-view="inicio">Inicio</button>
+      <button data-view="club">Mi club</button>
       <button data-view="plantilla">Plantilla</button>
       <button data-view="juveniles">Juveniles</button>
       <button data-view="entrenamiento">Entrenamiento</button>
@@ -38,6 +40,41 @@
         <div class="grid-two">
           <article class="panel"><div class="panel-head"><h2>Próximos juveniles</h2><button class="text-button" data-go="juveniles">Ver todos</button></div><div id="home-youth" class="stack empty">Importa un respaldo para ver la academia.</div></article>
           <article class="panel"><div class="panel-head"><h2>Planes de entrenamiento</h2><button class="text-button" data-go="entrenamiento">Planificar</button></div><div id="home-training" class="stack empty">Añade un plan para ver su avance estimado.</div></article>
+        </div>
+      </section>
+
+      <section id="club" class="view">
+        <div class="section-head"><div><p class="eyebrow">Cuenta y equipo</p><h1>Mi club</h1><p>Accede a Hattrick y conserva aquí un estado fechado de tu equipo.</p></div><span class="pill">Club 459767</span></div>
+        <div class="grid-two">
+          <article class="panel"><h2>1s lokitos ahí F.C</h2><p class="muted">Cuenta de Hattrick: JR_GOMEZ. El acceso se abre en la web oficial, donde se mantiene tu sesión.</p>
+            <div class="link-grid">
+              <a href="https://www.hattrick.org/MyHattrick/Office/" target="_blank" rel="noopener noreferrer">Abrir mi cuenta ↗</a>
+              <a href="https://www.hattrick.org/Club/Players/?TeamID=459767" target="_blank" rel="noopener noreferrer">Jugadores ↗</a>
+              <a href="https://www.hattrick.org/Club/Training/Training.aspx?teamId=459767" target="_blank" rel="noopener noreferrer">Entrenamiento ↗</a>
+              <a href="https://www.hattrick.org/Club/Players/YouthPlayers.aspx?YouthTeamID=2886369" target="_blank" rel="noopener noreferrer">Juveniles ↗</a>
+              <a href="https://www.hattrick.org/Club/Finances/?teamId=459767" target="_blank" rel="noopener noreferrer">Finanzas ↗</a>
+            </div>
+            <p class="muted">La app no recibe tu contraseña ni lee la sesión de Hattrick. Los datos que guardes aquí permanecen en este navegador.</p>
+          </article>
+          <article class="panel"><h2>Datos disponibles en la app</h2><div class="summary-line"><span>Último HRF</span><strong id="club-hrf-date">Sin datos</strong></div><div class="summary-line"><span>Jugadores del HRF</span><strong id="club-hrf-players">0</strong></div><div class="summary-line"><span>Juveniles del HRF</span><strong id="club-hrf-youth">0</strong></div><div class="summary-line"><span>Estado manual</span><strong id="club-manual-date">Sin datos</strong></div><button class="primary" data-go="fuentes">Importar HRF reciente</button></article>
+        </div>
+        <div class="grid-two sources">
+          <article class="panel"><h2>Estado anotado</h2><div id="club-status" class="stack empty">Todavía no has anotado el estado actual.</div></article>
+          <article class="panel"><h2>Actualizar estado</h2><p class="muted">Anota los valores visibles en Hattrick. Se guardarán con su fecha para no mezclarlos con respaldos antiguos.</p>
+            <form id="club-form" class="form-grid">
+              <label>Fecha de consulta<input name="date" type="date" required></label>
+              <label>Posición en liga<input name="position" type="number" min="1" max="100" step="1"></label>
+              <label>Jugadores<input name="players" type="number" min="0" max="200" step="1"></label>
+              <label>Juveniles<input name="youth" type="number" min="0" max="50" step="1"></label>
+              <label>Espíritu del equipo<input name="spirit" maxlength="80" placeholder="Ej. Tensos (2)"></label>
+              <label>Confianza<input name="confidence" maxlength="80" placeholder="Ej. Exagerada (8)"></label>
+              <label>Entrenamiento<input name="training" maxlength="80" placeholder="Ej. Jugadas"></label>
+              <label>Entreno principal %<input name="trainingPercent" type="number" min="0" max="100" step="1"></label>
+              <label>Condición %<input name="staminaPercent" type="number" min="0" max="100" step="1"></label>
+              <label>Intensidad %<input name="intensityPercent" type="number" min="0" max="100" step="1"></label>
+              <button class="primary" type="submit">Guardar estado</button>
+            </form><div id="club-result" class="result" role="status"></div>
+          </article>
         </div>
       </section>
 
@@ -146,11 +183,11 @@
           <article class="panel"><h2>Copia de seguridad</h2><p class="muted">Descarga tus datos como JSON para recuperarlos en otro teléfono o navegador.</p><div class="actions"><button id="export-data" class="primary">Descargar copia</button><label class="file-label">Restaurar copia JSON<input id="json-file" type="file" accept=".json,application/json"></label></div><div id="backup-status" class="result" role="status"></div></article>
         </div>
         <article class="panel sources"><h2>Material analizado</h2><p class="muted">Estas fuentes se usan para diseñar la app. Los documentos personales originales no forman parte del sitio publicado.</p><div class="source-grid">
-          <div><h3>Hojas de cálculo</h3><p>BIBLIA HATTRICK LOKITOS, EXCEL HATTRICK, CUENTAS, scout u17 y juveniles camerun.</p></div>
+          <div><h3>Hojas de cálculo</h3><p>BIBLIA HATTRICK LOKITOS, EXCEL HATTRICK, HTMS Calculator, Velocidad de entrenamiento y planificación juvenil.</p></div>
           <div><h3>Guías</h3><p>Guía general, guía de juveniles, planes de equipo a largo plazo, inicio de equipo y plantilla U17.</p></div>
           <div><h3>Respaldos</h3><p>14 archivos HRF de Hattrick Organizer, fechados entre agosto y diciembre de 2022.</p></div>
           <div><h3>Investigación de Work</h3><p>Registro histórico de febrero de 2026 con subniveles, entrenamiento, táctica, estadio y modelos teóricos. Los originales y las capturas siguen en una carpeta privada.</p></div>
-        </div><p class="muted">Las hojas contienen principalmente registros y notas. Las fórmulas encontradas son escasas y no forman una calculadora completa. Los datos de 2022 son históricos.</p></article>
+        </div><p class="muted">El ZIP adicional incluye modelos con numerosas fórmulas. Sus supuestos y tablas siguen en revisión antes de incorporarlos como cálculos automáticos. Los respaldos de 2022 son históricos.</p></article>
       </section>
     </main>
   </div>
