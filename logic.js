@@ -48,6 +48,31 @@
     return Math.ceil((values[1] - values[0]) * values[2] * 90 / values[3]);
   }
 
+  function trainingPhase(weeks, minutes, weeksPerLevel, slots) {
+    const values = [weeks, minutes, weeksPerLevel, slots].map(Number);
+    if (!values.every(Number.isFinite) || values.some(v => v <= 0) || !Number.isInteger(values[0]) || !Number.isInteger(values[3]) || values[1] > 90 || values[3] > 16) return null;
+    return {
+      levelGain: values[0] * values[1] / 90 / values[2],
+      slotWeeks: values[0] * values[3],
+      fullSlotWeeks: values[0] * values[3] * values[1] / 90
+    };
+  }
+
+  function trainingRoute(startDate, phases) {
+    if (!dateOnly(startDate) || !Array.isArray(phases) || !phases.length) return null;
+    let totalWeeks = 0, slotWeeks = 0, fullSlotWeeks = 0;
+    const steps = [];
+    for (const phase of phases) {
+      const result = trainingPhase(phase.weeks, phase.minutes, phase.weeksPerLevel, phase.slots);
+      if (!result) return null;
+      totalWeeks += Number(phase.weeks);
+      slotWeeks += result.slotWeeks;
+      fullSlotWeeks += result.fullSlotWeeks;
+      steps.push({ ...result, endDate: addDays(startDate, Math.round(totalWeeks * 7)) });
+    }
+    return { totalWeeks, slotWeeks, fullSlotWeeks, endDate: addDays(startDate, Math.round(totalWeeks * 7)), steps };
+  }
+
   function sublevelDistance(current, target) {
     const a = Number(current), b = Number(target);
     if (![a, b].every(Number.isFinite) || a < 0 || b <= a || b > 30) return null;
@@ -80,6 +105,18 @@
     return values[1] - values[0] - values[2] - values[3];
   }
 
+  function compareSectors(own, rival) {
+    const names = ["mid", "leftAttack", "centerAttack", "rightAttack", "leftDefense", "centerDefense", "rightDefense"];
+    if (![own, rival].every(team => team && names.every(name => Number.isFinite(Number(team[name])) && Number(team[name]) >= 0))) return null;
+    const a = Object.fromEntries(names.map(name => [name, Number(own[name])]));
+    const b = Object.fromEntries(names.map(name => [name, Number(rival[name])]));
+    return {
+      midfield: a.mid - b.mid,
+      attacks: [a.leftAttack - b.rightDefense, a.centerAttack - b.centerDefense, a.rightAttack - b.leftDefense],
+      defenses: [a.rightDefense - b.leftAttack, a.centerDefense - b.centerAttack, a.leftDefense - b.rightAttack]
+    };
+  }
+
   function parseHrf(text) {
     if (typeof text !== "string" || text.length > 5_000_000) throw new Error("El archivo HRF no es válido o es demasiado grande.");
     const sections = {};
@@ -101,7 +138,11 @@
     const players = Object.entries(sections).filter(([key]) => /^player\d+$/i.test(key)).map(([key, p]) => ({
       id: key.replace(/\D/g, ""), name: p.name || [p.firstname, p.lastname].filter(Boolean).join(" "),
       age: Number(p.ald), ageDays: Number(p.agedays), specialty: p.specialityLabel || "",
-      salary: Number(p.sal) || 0, form: Number(p.for), stamina: Number(p.uth)
+      salary: Number(p.sal) || 0, form: Number(p.for), stamina: Number(p.uth),
+      skills: [
+        ["Portería", "mlv"], ["Defensa", "bac"], ["Jugadas", "spe"], ["Lateral", "ytt"],
+        ["Pases", "fra"], ["Anotación", "mal"], ["Balón parado", "fas"]
+      ].map(([name, key]) => ({ name, level: Number(p[key]) })).filter(skill => Number.isFinite(skill.level) && skill.level >= 0)
     }));
     const youth = Object.entries(sections).filter(([key]) => /^youthplayer\d+$/i.test(key)).map(([key, p]) => ({
       id: key.replace(/\D/g, ""), name: [p.FirstName, p.LastName].filter(Boolean).join(" "),
@@ -114,7 +155,7 @@
     return { version: 1, date: snapshotDate, team: sections.basics.teamName || "", season: sections.basics.season || "", players, youth };
   }
 
-  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, sublevelDistance, ageFactor, tradingPerSlot, stadiumOccupancy, netResult, parseHrf };
+  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, trainingPhase, trainingRoute, sublevelDistance, ageFactor, tradingPerSlot, stadiumOccupancy, netResult, compareSectors, parseHrf };
   root.HattrickLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -25,6 +25,7 @@
       <button data-view="plantilla">Plantilla</button>
       <button data-view="juveniles">Juveniles</button>
       <button data-view="entrenamiento">Entrenamiento</button>
+      <button data-view="rivales">Rivales</button>
       <button data-view="caja">Caja</button>
       <button data-view="fuentes">Fuentes y datos</button>
     </nav>
@@ -44,15 +45,15 @@
       </section>
 
       <section id="club" class="view">
-        <div class="section-head"><div><p class="eyebrow">Cuenta y equipo</p><h1>Mi club</h1><p>Accede a Hattrick y conserva aquí un estado fechado de tu equipo.</p></div><span class="pill">Club 459767</span></div>
+        <div class="section-head"><div><p class="eyebrow">Cuenta y equipo</p><h1>Mi club</h1><p>Accede a Hattrick y conserva aquí un estado fechado de tu equipo.</p></div></div>
         <div class="grid-two">
-          <article class="panel"><h2>1s lokitos ahí F.C</h2><p class="muted">Cuenta de Hattrick: JR_GOMEZ. El acceso se abre en la web oficial, donde se mantiene tu sesión.</p>
+          <article class="panel"><h2>Acceso a Hattrick</h2><p class="muted">Abre tu cuenta en la web oficial, donde se mantiene tu sesión.</p>
             <div class="link-grid">
               <a href="https://www.hattrick.org/MyHattrick/Office/" target="_blank" rel="noopener noreferrer">Abrir mi cuenta ↗</a>
-              <a href="https://www.hattrick.org/Club/Players/?TeamID=459767" target="_blank" rel="noopener noreferrer">Jugadores ↗</a>
-              <a href="https://www.hattrick.org/Club/Training/Training.aspx?teamId=459767" target="_blank" rel="noopener noreferrer">Entrenamiento ↗</a>
-              <a href="https://www.hattrick.org/Club/Players/YouthPlayers.aspx?YouthTeamID=2886369" target="_blank" rel="noopener noreferrer">Juveniles ↗</a>
-              <a href="https://www.hattrick.org/Club/Finances/?teamId=459767" target="_blank" rel="noopener noreferrer">Finanzas ↗</a>
+              <a href="https://www.hattrick.org/Club/Players/" target="_blank" rel="noopener noreferrer">Jugadores ↗</a>
+              <a href="https://www.hattrick.org/Club/Training/Training.aspx" target="_blank" rel="noopener noreferrer">Entrenamiento ↗</a>
+              <a href="https://www.hattrick.org/Club/Players/YouthPlayers.aspx" target="_blank" rel="noopener noreferrer">Juveniles ↗</a>
+              <a href="https://www.hattrick.org/Club/Finances/" target="_blank" rel="noopener noreferrer">Finanzas ↗</a>
             </div>
             <p class="muted">La app no recibe tu contraseña ni lee la sesión de Hattrick. Los datos que guardes aquí permanecen en este navegador.</p>
           </article>
@@ -137,7 +138,63 @@
             <button class="primary" type="submit">Calcular distancia</button>
           </form><div id="sublevel-result" class="result" role="status"></div>
         </article>
+        <div class="grid-two sources">
+          <article class="panel"><h2>Ruta por etapas</h2><p class="muted">Organiza cambios de entrenamiento y cupos. Las ganancias de nivel usan tus semanas por nivel como hipótesis.</p>
+            <div id="route-meta" class="form-grid">
+              <label class="wide">Nombre de la ruta<input name="name" required maxlength="80" placeholder="Ej. Laterales y medios"></label>
+              <label>Fecha de inicio<input name="start" type="date" required></label>
+            </div>
+            <h3 class="subhead">Añadir etapa</h3>
+            <form id="phase-form" class="form-grid">
+              <label>Habilidad<select name="skill"><option>Portería</option><option>Defensa</option><option>Jugadas</option><option>Lateral</option><option>Pases</option><option>Anotación</option><option>Balón parado</option></select></label>
+              <label>Semanas<input name="weeks" type="number" min="1" max="500" step="1" required></label>
+              <label>Minutos por semana<input name="minutes" type="number" min="1" max="90" step="1" value="90" required></label>
+              <label>Semanas por nivel a 90 min<input name="weeksPerLevel" type="number" min="0.1" max="100" step="0.1" required></label>
+              <label>Cupos ocupados<input name="slots" type="number" min="1" max="16" step="1" value="1" required></label>
+              <label class="wide">Nota<input name="note" maxlength="160" placeholder="Ej. incorporar tres mediocampistas"></label>
+              <button class="primary" type="submit">Añadir etapa</button>
+            </form><div id="phase-result" class="result" role="status"></div>
+          </article>
+          <article class="panel"><h2>Vista de la ruta</h2><div id="route-draft" class="stack empty">Añade una etapa para ver la ruta.</div><button id="save-route" class="primary" type="button">Guardar ruta</button><div id="route-result" class="result" role="status"></div></article>
+        </div>
+        <h2 class="subhead">Rutas guardadas</h2><div id="route-list" class="card-grid"></div>
         <h2 class="subhead">Planes guardados</h2><div id="training-list" class="card-grid"></div>
+      </section>
+
+      <section id="rivales" class="view">
+        <div class="section-head"><div><p class="eyebrow">Preparación de partidos</p><h1>Rivales</h1><p>Compara tus calificaciones con las del rival por sector y conserva cada escenario.</p></div></div>
+        <form id="rival-form">
+          <div class="grid-two">
+            <article class="panel"><h2>Partido</h2><div class="form-grid">
+              <label class="wide">Rival<input name="name" required maxlength="80" placeholder="Nombre del equipo"></label>
+              <label>Fecha<input name="date" type="date" required></label>
+              <label>Formación rival<input name="formation" maxlength="20" placeholder="Ej. 3-5-2"></label>
+              <label class="wide">Táctica o nota<input name="note" maxlength="240" placeholder="Suposiciones, cambios, clima..."></label>
+            </div></article>
+            <article class="panel"><h2>Medio campo</h2><p class="muted">Usa la misma escala para ambos equipos. Los números permiten comparar diferencias; no predicen el resultado.</p><div class="form-grid">
+              <label>Tu medio<input name="ownMid" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Medio rival<input name="rivalMid" type="number" min="0" max="100" step="0.01" required></label>
+            </div></article>
+            <article class="panel"><h2>Tus calificaciones</h2><div class="form-grid">
+              <label>Ataque izquierdo<input name="ownAL" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Ataque central<input name="ownAC" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Ataque derecho<input name="ownAR" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa izquierda<input name="ownDL" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa central<input name="ownDC" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa derecha<input name="ownDR" type="number" min="0" max="100" step="0.01" required></label>
+            </div></article>
+            <article class="panel"><h2>Calificaciones rivales</h2><div class="form-grid">
+              <label>Ataque izquierdo<input name="rivalAL" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Ataque central<input name="rivalAC" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Ataque derecho<input name="rivalAR" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa izquierda<input name="rivalDL" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa central<input name="rivalDC" type="number" min="0" max="100" step="0.01" required></label>
+              <label>Defensa derecha<input name="rivalDR" type="number" min="0" max="100" step="0.01" required></label>
+            </div></article>
+          </div>
+          <button class="primary sources" type="submit">Guardar análisis</button><div id="rival-result" class="result" role="status"></div>
+        </form>
+        <h2 class="subhead">Análisis guardados</h2><div id="rival-list" class="card-grid"></div>
       </section>
 
       <section id="caja" class="view">
@@ -183,7 +240,7 @@
           <article class="panel"><h2>Copia de seguridad</h2><p class="muted">Descarga tus datos como JSON para recuperarlos en otro teléfono o navegador.</p><div class="actions"><button id="export-data" class="primary">Descargar copia</button><label class="file-label">Restaurar copia JSON<input id="json-file" type="file" accept=".json,application/json"></label></div><div id="backup-status" class="result" role="status"></div></article>
         </div>
         <article class="panel sources"><h2>Material analizado</h2><p class="muted">Estas fuentes se usan para diseñar la app. Los documentos personales originales no forman parte del sitio publicado.</p><div class="source-grid">
-          <div><h3>Hojas de cálculo</h3><p>BIBLIA HATTRICK LOKITOS, EXCEL HATTRICK, HTMS Calculator, Velocidad de entrenamiento y planificación juvenil.</p></div>
+          <div><h3>Hojas de cálculo</h3><p>Modelos de entrenamiento, desarrollo juvenil, contribuciones y planificación del equipo.</p></div>
           <div><h3>Guías</h3><p>Guía general, guía de juveniles, planes de equipo a largo plazo, inicio de equipo y plantilla U17.</p></div>
           <div><h3>Respaldos</h3><p>14 archivos HRF de Hattrick Organizer, fechados entre agosto y diciembre de 2022.</p></div>
           <div><h3>Investigación de Work</h3><p>Registro histórico de febrero de 2026 con subniveles, entrenamiento, táctica, estadio y modelos teóricos. Los originales y las capturas siguen en una carpeta privada.</p></div>

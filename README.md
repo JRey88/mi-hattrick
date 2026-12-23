@@ -6,10 +6,12 @@ Web app personal, adaptable al celular y preparada para GitHub Pages. Abre
 ## Funciones
 
 - Abre tu cuenta de Hattrick desde el panel Mi club y guarda un estado fechado del equipo en este navegador.
-- Importa un respaldo `.hrf` de Hattrick Organizer y muestra plantilla y academia.
+- Importa un respaldo `.hrf` de Hattrick Organizer y muestra plantilla, habilidades de los jugadores y academia.
 - Calcula la primera fecha de promoción de un juvenil a partir de edad y fecha de ingreso.
 - Guarda candidatos observados por ojeadores.
 - Planifica minutos y semanas de entrenamiento con hipótesis editables.
+- Organiza rutas de entrenamiento por etapas, con fechas, cupos y avance teórico.
+- Compara tus calificaciones con las de un rival en medio campo y los tres sectores de ataque y defensa.
 - Registra el resultado neto de compras y ventas.
 - Exporta e importa una copia JSON de tus datos.
 - Se puede instalar como app web y usar sin conexión después de la primera carga.
@@ -25,13 +27,16 @@ HRF conservan su fecha para distinguirlos de los datos actuales.
 
 ## Fuentes y alcance
 
-La carpeta local `C:\Users\Usuario\Documents\HATTRICK` contiene cinco
-libros de Excel, cinco documentos de Word, catorce respaldos HRF y material
-gráfico. El archivo ZIP adicional, guardado solo en `privado/`, incluye hojas
+La colección local del proyecto contiene libros de Excel, documentos de Word,
+respaldos HRF y material gráfico. El archivo ZIP adicional, guardado solo en `privado/`, incluye hojas
 con cálculos sobre entrenamiento y valoración. Sus fórmulas requieren revisión
 antes de implementarse como calculadoras. Los HRF disponibles son de 2022 y sirven como
 ejemplo de importación, no como estado actual del equipo. Ningún archivo
 personal se incluye en esta web app.
+
+Los materiales formativos compartidos se procesan localmente y permanecen fuera
+del repositorio público. Las cifras de mercado son ejemplos históricos; la app
+permite introducir precios y supuestos actuales.
 
 La calculadora de promoción aplica dos condiciones: 17 años de edad y 112 días
 en la academia. Un año de Hattrick tiene 112 días. Véase el

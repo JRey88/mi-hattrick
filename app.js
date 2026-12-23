@@ -2,8 +2,9 @@
   "use strict";
   const L = window.HattrickLogic;
   const KEY = "mi-hattrick-v1";
-  const empty = () => ({ snapshot: null, clubStatus: null, scouts: [], plans: [], deals: [] });
+  const empty = () => ({ snapshot: null, clubStatus: null, scouts: [], plans: [], routes: [], deals: [], rivals: [] });
   let state = read();
+  let routeDraft = [];
   const $ = id => document.getElementById(id);
   const number = value => new Intl.NumberFormat("es").format(Number(value) || 0);
   const dateLabel = value => value && L.dateOnly(value) ? new Intl.DateTimeFormat("es", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(L.dateOnly(value)) : "Sin fecha";
@@ -12,7 +13,7 @@
   function read() {
     try {
       const parsed = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (parsed && typeof parsed === "object") return { ...empty(), ...parsed, scouts: Array.isArray(parsed.scouts) ? parsed.scouts : [], plans: Array.isArray(parsed.plans) ? parsed.plans : [], deals: Array.isArray(parsed.deals) ? parsed.deals : [] };
+      if (parsed && typeof parsed === "object") return { ...empty(), ...parsed, scouts: Array.isArray(parsed.scouts) ? parsed.scouts : [], plans: Array.isArray(parsed.plans) ? parsed.plans : [], routes: Array.isArray(parsed.routes) ? parsed.routes : [], deals: Array.isArray(parsed.deals) ? parsed.deals : [], rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [] };
     } catch (_) {}
     return empty();
   }
@@ -93,6 +94,7 @@
       pair(card, "Salario", number(item.salary));
       pair(card, "Forma", Number.isFinite(item.form) ? item.form : "—");
       pair(card, "Condición", Number.isFinite(item.stamina) ? item.stamina : "—");
+      if (item.skills?.length) card.append(node("p", "note", item.skills.map(skill => skill.name + " " + skill.level).join(" · ")));
       target.append(card);
     });
     const datalist = $("roster-names"); datalist.replaceChildren();
@@ -127,6 +129,33 @@
       card.append(removeButton("plans", item.id)); target.append(card);
     });
   }
+  function renderRouteDraft() {
+    const target = $("route-draft"); clear(target, routeDraft.length ? "" : "Añade una etapa para ver la ruta.");
+    const start = $("route-meta").querySelector('[name="start"]').value;
+    const result = L.trainingRoute(start, routeDraft);
+    routeDraft.forEach((phase, index) => {
+      const row = node("div", "mini-row");
+      const metric = L.trainingPhase(phase.weeks, phase.minutes, phase.weeksPerLevel, phase.slots);
+      row.append(node("strong", "", (index + 1) + ". " + phase.skill + " · " + phase.weeks + " semanas"), node("span", "", "+" + metric.levelGain.toFixed(2) + " niveles · " + phase.slots + " cupos"));
+      const remove = node("button", "danger", "Quitar"); remove.type = "button";
+      remove.addEventListener("click", () => { routeDraft.splice(index, 1); renderRouteDraft(); });
+      const wrapper = node("div"); wrapper.append(row);
+      if (phase.note) wrapper.append(node("p", "note", phase.note));
+      wrapper.append(remove); target.append(wrapper);
+    });
+    if (result) target.append(node("p", "note", "Total: " + result.totalWeeks + " semanas · " + result.slotWeeks + " cupos-semana · termina el " + dateLabel(result.endDate) + "."));
+  }
+  function renderRoutes() {
+    const target = $("route-list"); clear(target, state.routes.length ? "" : "Todavía no hay rutas guardadas.");
+    state.routes.slice().reverse().forEach(item => {
+      const result = L.trainingRoute(item.start, item.phases);
+      if (!result) return;
+      const card = node("article", "data-card"); card.append(node("h3", "", item.name), node("p", "muted", dateLabel(item.start) + " → " + dateLabel(result.endDate)));
+      pair(card, "Duración", result.totalWeeks + " semanas"); pair(card, "Cupos-semana", result.slotWeeks);
+      item.phases.forEach((phase, index) => card.append(node("p", "note", (index + 1) + ". " + phase.skill + ": " + phase.weeks + " sem · " + phase.minutes + "/90 min · " + phase.slots + " cupos · +" + result.steps[index].levelGain.toFixed(2) + " niveles teóricos")));
+      card.append(removeButton("routes", item.id)); target.append(card);
+    });
+  }
   function renderDeals() {
     const sum = name => state.deals.reduce((total, item) => total + Number(item[name] || 0), 0);
     $("sum-buy").textContent = number(sum("buy")); $("sum-sell").textContent = number(sum("sell"));
@@ -140,7 +169,23 @@
       card.append(removeButton("deals", item.id)); target.append(card);
     });
   }
-  function render() { renderHome(); renderClub(); renderPlayers(); renderYouth(); renderTraining(); renderDeals(); }
+  function renderRivals() {
+    const target = $("rival-list"); clear(target, state.rivals.length ? "" : "Todavía no hay rivales analizados.");
+    state.rivals.slice().reverse().forEach(item => {
+      const card = node("article", "data-card");
+      card.append(node("h3", "", item.name), node("p", "muted", dateLabel(item.date) + (item.formation ? " · " + item.formation : "")));
+      const diff = L.compareSectors(item.own, item.rival);
+      if (diff) {
+        const signed = value => (value > 0 ? "+" : "") + new Intl.NumberFormat("es", { maximumFractionDigits: 2 }).format(value);
+        pair(card, "Medio campo", signed(diff.midfield));
+        ["Izquierda", "Centro", "Derecha"].forEach((lane, index) => pair(card, "Nuestro ataque " + lane.toLowerCase(), signed(diff.attacks[index])));
+        ["Derecha", "Centro", "Izquierda"].forEach((lane, index) => pair(card, "Nuestra defensa " + lane.toLowerCase(), signed(diff.defenses[index])));
+      }
+      if (item.note) card.append(node("p", "note", item.note));
+      card.append(removeButton("rivals", item.id)); target.append(card);
+    });
+  }
+  function render() { renderHome(); renderClub(); renderPlayers(); renderYouth(); renderTraining(); renderRouteDraft(); renderRoutes(); renderRivals(); renderDeals(); }
 
   $("player-search").addEventListener("input", renderPlayers);
   $("promotion-form").elements.namedItem("asof").value = localToday();
@@ -185,6 +230,34 @@
     if (!result || factor === null) { show("sublevel-result", "Revisa los niveles y la edad.", true); return; }
     show("sublevel-result", "Faltan " + result.remaining.toFixed(2) + " niveles para la meta y " + result.nextVisible.toFixed(2) + " para el próximo nivel visible. Factor teórico de edad: " + factor.toFixed(4) + ".");
   });
+  $("route-meta").querySelector('[name="start"]').value = localToday();
+  $("route-meta").querySelector('[name="start"]').addEventListener("change", renderRouteDraft);
+  $("phase-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const phase = { skill: field(form, "skill"), weeks: Number(field(form, "weeks")), minutes: Number(field(form, "minutes")), weeksPerLevel: Number(field(form, "weeksPerLevel")), slots: Number(field(form, "slots")), note: field(form, "note") };
+    if (!L.trainingPhase(phase.weeks, phase.minutes, phase.weeksPerLevel, phase.slots)) { show("phase-result", "Revisa los valores de la etapa.", true); return; }
+    routeDraft.push(phase); renderRouteDraft(); show("phase-result", "Etapa añadida a la ruta."); form.reset();
+  });
+  $("save-route").addEventListener("click", () => {
+    const meta = $("route-meta"); const name = meta.querySelector('[name="name"]').value.trim(), start = meta.querySelector('[name="start"]').value;
+    if (!name || !L.trainingRoute(start, routeDraft)) { show("route-result", "Escribe un nombre, una fecha válida y añade al menos una etapa.", true); return; }
+    state.routes.push({ id: uid(), name, start, phases: routeDraft.map(phase => ({ ...phase })) });
+    routeDraft = []; save(); render(); show("route-result", "Ruta guardada.");
+    meta.querySelector('[name="name"]').value = ""; meta.querySelector('[name="start"]').value = localToday();
+  });
+  $("rival-form").elements.namedItem("date").value = localToday();
+  $("rival-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const team = prefix => ({
+      mid: field(form, prefix + "Mid"), leftAttack: field(form, prefix + "AL"), centerAttack: field(form, prefix + "AC"), rightAttack: field(form, prefix + "AR"),
+      leftDefense: field(form, prefix + "DL"), centerDefense: field(form, prefix + "DC"), rightDefense: field(form, prefix + "DR")
+    });
+    const own = team("own"), rival = team("rival");
+    if (!L.dateOnly(field(form, "date")) || !L.compareSectors(own, rival)) { show("rival-result", "Revisa la fecha y las calificaciones.", true); return; }
+    state.rivals.push({ id: uid(), name: field(form, "name"), date: field(form, "date"), formation: field(form, "formation"), note: field(form, "note"), own, rival });
+    save(); render(); show("rival-result", "Análisis guardado. Los valores positivos muestran ventaja en ese sector.");
+    form.reset(); form.elements.namedItem("date").value = localToday();
+  });
   $("deal-form").addEventListener("submit", event => {
     event.preventDefault(); const form = event.currentTarget;
     const buy = Number(field(form, "buy")), sell = Number(field(form, "sell")), fees = Number(field(form, "fees")), other = Number(field(form, "other"));
@@ -228,7 +301,7 @@
       if (file.size > 10_000_000) throw new Error("La copia es demasiado grande.");
       const parsed = JSON.parse(await file.text());
       if (parsed.version !== 1 || !parsed.data || !Array.isArray(parsed.data.scouts) || !Array.isArray(parsed.data.plans) || !Array.isArray(parsed.data.deals)) throw new Error("Esta copia no tiene el formato esperado.");
-      state = { ...empty(), ...parsed.data }; save(); render(); show("backup-status", "Copia restaurada.");
+      state = { ...empty(), ...parsed.data, routes: Array.isArray(parsed.data.routes) ? parsed.data.routes : [], rivals: Array.isArray(parsed.data.rivals) ? parsed.data.rivals : [] }; save(); render(); show("backup-status", "Copia restaurada.");
     } catch (error) { show("backup-status", error.message || "No se pudo restaurar la copia.", true); }
     event.target.value = "";
   });
