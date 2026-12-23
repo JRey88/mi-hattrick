@@ -79,6 +79,16 @@
     return { remaining: Number((b - a).toFixed(4)), nextVisible: Number((Math.floor(a) + 1 - a).toFixed(4)) };
   }
 
+  function estimateSublevelFromTsi(observed, low, high, tolerance = 100) {
+    const values = [observed, low, high, tolerance].map(Number);
+    if (!values.every(Number.isFinite) || values[0] < 0 || values[1] < 0 || values[2] <= values[1] || values[3] < 0) return null;
+    const raw = 9 * (values[0] - values[1]) / (values[2] - values[1]);
+    if (raw < -0.5 || raw > 9.5) return { fits: false, raw, tolerance: values[3] };
+    const tenth = Math.max(0, Math.min(9, Math.round(raw)));
+    const predicted = values[1] + (values[2] - values[1]) * tenth / 9;
+    return { fits: Math.abs(values[0] - predicted) <= values[3], estimate: tenth, predicted, difference: values[0] - predicted, tolerance: values[3] };
+  }
+
   function ageFactor(age) {
     const value = Number(age);
     return Number.isInteger(value) && value >= 17 && value <= 50 ? 54 / (value + 37) : null;
@@ -89,6 +99,53 @@
     if (!values.every(Number.isFinite) || values.slice(0, 4).some(v => v < 0) || values[4] <= 0 || values[5] <= 0) return null;
     const net = values[1] - values[0] - values[2] - values[3] * values[4];
     return { net, perSlotWeek: net / values[4] / values[5] };
+  }
+
+  function stepTrade(buy, sell, fees, weeklySalary, weeks, budget) {
+    const values = [buy, sell, fees, weeklySalary, weeks, budget].map(Number);
+    if (!values.every(Number.isFinite) || values.slice(0, 4).some(v => v < 0) || values[4] <= 0 || values[5] < 0) return null;
+    const cost = values[0] + values[2] + values[3] * values[4];
+    const net = values[1] - cost;
+    return { cost, net, roi: cost ? 100 * net / cost : null, perWeek: net / values[4], withinBudget: values[0] <= values[5] };
+  }
+
+  function simulateMatch(home, away, runs = 5000, homeAdvantage = true) {
+    const names = ["mid", "leftAttack", "centerAttack", "rightAttack", "leftDefense", "centerDefense", "rightDefense"];
+    const valid = team => team && names.every(key => Number.isFinite(Number(team[key])) && Number(team[key]) >= 0 && Number(team[key]) <= 100);
+    const count = Number(runs);
+    if (!valid(home) || !valid(away) || !Number.isInteger(count) || count < 100 || count > 20000) return null;
+    const power = value => Math.pow(Math.max(0.01, Number(value)), 1.25);
+    let homeWins = 0, draws = 0, awayWins = 0, homeGoals = 0, awayGoals = 0;
+    const rates = [0.3, 0.4, 0.3];
+    const poisson = lambda => {
+      const limit = Math.exp(-lambda);
+      let product = 1, value = 0;
+      do { value++; product *= Math.random(); } while (product > limit);
+      return value - 1;
+    };
+    for (let i = 0; i < count; i++) {
+      const homeMid = power(home.mid) * (homeAdvantage ? 1.035 : 1);
+      const awayMid = power(away.mid);
+      const possession = homeMid / (homeMid + awayMid);
+      const homeAttempts = poisson(10 * possession);
+      const awayAttempts = poisson(10 * (1 - possession));
+      let hg = 0, ag = 0;
+      for (let j = 0; j < homeAttempts; j++) {
+        const lane = Math.random() < rates[0] ? 0 : Math.random() < 0.5714 ? 1 : 2;
+        const attack = [home.leftAttack, home.centerAttack, home.rightAttack][lane];
+        const defense = [away.rightDefense, away.centerDefense, away.leftDefense][lane];
+        if (Math.random() < 0.45 * power(attack) / (power(attack) + power(defense))) hg++;
+      }
+      for (let j = 0; j < awayAttempts; j++) {
+        const lane = Math.random() < rates[0] ? 0 : Math.random() < 0.5714 ? 1 : 2;
+        const attack = [away.leftAttack, away.centerAttack, away.rightAttack][lane];
+        const defense = [home.rightDefense, home.centerDefense, home.leftDefense][lane];
+        if (Math.random() < 0.45 * power(attack) / (power(attack) + power(defense))) ag++;
+      }
+      homeGoals += hg; awayGoals += ag;
+      if (hg > ag) homeWins++; else if (hg < ag) awayWins++; else draws++;
+    }
+    return { runs: count, homeWins, draws, awayWins, homeMean: homeGoals / count, awayMean: awayGoals / count, homePct: 100 * homeWins / count, drawPct: 100 * draws / count, awayPct: 100 * awayWins / count };
   }
 
   function stadiumOccupancy(capacity, attendances) {
@@ -155,7 +212,7 @@
     return { version: 1, date: snapshotDate, team: sections.basics.teamName || "", season: sections.basics.season || "", players, youth };
   }
 
-  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, trainingPhase, trainingRoute, sublevelDistance, ageFactor, tradingPerSlot, stadiumOccupancy, netResult, compareSectors, parseHrf };
+  const api = { HT_YEAR, dateOnly, addDays, daysBetween, promotion, trainingMinutes, trainingEstimate, trainingPhase, trainingRoute, sublevelDistance, estimateSublevelFromTsi, ageFactor, tradingPerSlot, stepTrade, simulateMatch, stadiumOccupancy, netResult, compareSectors, parseHrf };
   root.HattrickLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -10,6 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./club.css">
+  <link rel="stylesheet" href="./modules.css">
   <script src="./logic.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -25,6 +26,8 @@
       <button data-view="plantilla">Plantilla</button>
       <button data-view="juveniles">Juveniles</button>
       <button data-view="entrenamiento">Entrenamiento</button>
+      <button data-view="herramientas">Calculadoras</button>
+      <button data-view="simulador">Simulador</button>
       <button data-view="rivales">Rivales</button>
       <button data-view="caja">Caja</button>
       <button data-view="fuentes">Fuentes y datos</button>
@@ -159,6 +162,67 @@
         </div>
         <h2 class="subhead">Rutas guardadas</h2><div id="route-list" class="card-grid"></div>
         <h2 class="subhead">Planes guardados</h2><div id="training-list" class="card-grid"></div>
+      </section>
+
+      <section id="herramientas" class="view">
+        <div class="section-head"><div><p class="eyebrow">Modelos prácticos</p><h1>Calculadoras</h1><p>Explora subniveles con referencias TSI y compara operaciones de entrenamiento.</p></div></div>
+        <div class="grid-two">
+          <article class="panel"><h2>Estimador de subnivel con TSI</h2>
+            <p class="muted">Para respetar que la fórmula exacta de TSI no es pública, introduce el TSI calculado para el mismo jugador con la habilidad objetivo en 0 y en 0.9. El estimador interpola entre esos dos valores y compara con el TSI observado.</p>
+            <form id="tsi-form" class="form-grid">
+              <label class="wide">Jugador (opcional)<input name="name" maxlength="80" placeholder="Nombre"></label>
+              <label>TSI observado<input name="observed" type="number" min="0" step="1" required></label>
+              <label>TSI con subnivel 0<input name="low" type="number" min="0" step="1" required></label>
+              <label>TSI con subnivel 0.9<input name="high" type="number" min="0" step="1" required></label>
+              <label>Tolerancia del TSI<input name="tolerance" type="number" min="0" max="1000" step="1" value="100" required></label>
+              <button class="primary" type="submit">Estimar subnivel</button>
+            </form><div id="tsi-result" class="result" role="status"></div>
+            <p class="note">Usa en ambas referencias la misma edad, forma, resistencia y habilidades; solo cambia el subnivel objetivo. Es una interpolación orientativa, no un cálculo oficial ni una lectura exacta.</p>
+          </article>
+          <article class="panel"><h2>Step trading: rentabilidad</h2><p class="muted">Compara el coste total de una etapa de entrenamiento con el precio de venta previsto. Añade margen para comisiones, salario y posible variación del mercado.</p>
+            <form id="step-form" class="form-grid">
+              <label class="wide">Jugador o perfil<input name="name" maxlength="80" placeholder="Ej. mediocampista joven"></label>
+              <label>Compra<input name="buy" type="number" min="0" step="1" required></label>
+              <label>Venta prevista<input name="sell" type="number" min="0" step="1" required></label>
+              <label>Comisiones y otros<input name="fees" type="number" min="0" step="1" value="0" required></label>
+              <label>Salario semanal<input name="salary" type="number" min="0" step="1" value="0" required></label>
+              <label>Semanas de entrenamiento<input name="weeks" type="number" min="1" max="200" step="1" required></label>
+              <label>Presupuesto máximo<input name="budget" type="number" min="0" step="1" value="1000000" required></label>
+              <button class="primary" type="submit">Evaluar etapa</button>
+            </form><div id="step-result" class="result" role="status"></div>
+          </article>
+        </div>
+        <h2 class="subhead">Evaluaciones guardadas</h2><div id="step-list" class="card-grid"></div>
+      </section>
+
+      <section id="simulador" class="view">
+        <div class="section-head"><div><p class="eyebrow">Escenarios de partido</p><h1>Simulador</h1><p>Compara ratings y ejecuta simulaciones para ver cómo varía el resultado.</p></div></div>
+        <article class="panel"><p class="muted">Introduce ratings en la misma escala. El modelo usa medio campo para aproximar posesión y compara cada ataque sectorial con la defensa enfrentada. Es un modelo simplificado propio; no reproduce todo el motor de Hattrick.</p>
+          <form id="match-form">
+            <div class="form-grid">
+              <label class="wide">Nombre del escenario<input name="name" maxlength="80" placeholder="Ej. Liga · 3-5-2 contra 4-4-2"></label>
+              <label>Tu medio campo<input name="homeMid" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Medio campo rival<input name="awayMid" type="number" min="0" max="100" step="0.01" value="7" required></label>
+              <label>Tu ataque izquierdo<input name="homeAL" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Ataque central<input name="homeAC" type="number" min="0" max="100" step="0.01" value="9" required></label>
+              <label>Ataque derecho<input name="homeAR" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Defensa izquierda<input name="homeDL" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Defensa central<input name="homeDC" type="number" min="0" max="100" step="0.01" value="9" required></label>
+              <label>Defensa derecha<input name="homeDR" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Ataque rival izquierdo<input name="awayAL" type="number" min="0" max="100" step="0.01" value="7" required></label>
+              <label>Ataque rival central<input name="awayAC" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Ataque rival derecho<input name="awayAR" type="number" min="0" max="100" step="0.01" value="7" required></label>
+              <label>Defensa rival izquierda<input name="awayDL" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Defensa rival central<input name="awayDC" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Defensa rival derecha<input name="awayDR" type="number" min="0" max="100" step="0.01" value="8" required></label>
+              <label>Simulaciones<select name="runs"><option value="1000">1.000</option><option value="5000" selected>5.000</option><option value="10000">10.000</option></select></label>
+              <label>Ventaja local<select name="home"><option value="true" selected>Sí</option><option value="false">No</option></select></label>
+              <button class="primary" type="submit">Simular partido</button>
+            </div>
+          </form>
+          <div id="match-result" class="result" role="status"></div><div id="match-detail" class="match-result"></div>
+        </article>
+        <h2 class="subhead">Escenarios guardados</h2><div id="match-list" class="card-grid"></div>
       </section>
 
       <section id="rivales" class="view">

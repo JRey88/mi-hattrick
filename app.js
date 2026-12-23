@@ -2,7 +2,7 @@
   "use strict";
   const L = window.HattrickLogic;
   const KEY = "mi-hattrick-v1";
-  const empty = () => ({ snapshot: null, clubStatus: null, scouts: [], plans: [], routes: [], deals: [], rivals: [] });
+  const empty = () => ({ snapshot: null, clubStatus: null, scouts: [], plans: [], routes: [], deals: [], rivals: [], steps: [], matches: [] });
   let state = read();
   let routeDraft = [];
   const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@
   function read() {
     try {
       const parsed = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (parsed && typeof parsed === "object") return { ...empty(), ...parsed, scouts: Array.isArray(parsed.scouts) ? parsed.scouts : [], plans: Array.isArray(parsed.plans) ? parsed.plans : [], routes: Array.isArray(parsed.routes) ? parsed.routes : [], deals: Array.isArray(parsed.deals) ? parsed.deals : [], rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [] };
+      if (parsed && typeof parsed === "object") return { ...empty(), ...parsed, scouts: Array.isArray(parsed.scouts) ? parsed.scouts : [], plans: Array.isArray(parsed.plans) ? parsed.plans : [], routes: Array.isArray(parsed.routes) ? parsed.routes : [], deals: Array.isArray(parsed.deals) ? parsed.deals : [], rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [], steps: Array.isArray(parsed.steps) ? parsed.steps : [], matches: Array.isArray(parsed.matches) ? parsed.matches : [] };
     } catch (_) {}
     return empty();
   }
@@ -169,6 +169,29 @@
       card.append(removeButton("deals", item.id)); target.append(card);
     });
   }
+  function renderSteps() {
+    const target = $("step-list"); clear(target, state.steps.length ? "" : "Todavía no hay evaluaciones de step trading.");
+    state.steps.slice().reverse().forEach(item => {
+      const result = L.stepTrade(item.buy, item.sell, item.fees, item.salary, item.weeks, item.budget);
+      if (!result) return;
+      const card = node("article", "data-card"); card.append(node("h3", "", item.name || "Perfil sin nombre"));
+      pair(card, "Coste estimado", number(result.cost)); pair(card, "Beneficio neto", number(result.net));
+      pair(card, "Rentabilidad", result.roi === null ? "—" : result.roi.toFixed(1) + " %");
+      pair(card, "Presupuesto", result.withinBudget ? "Dentro del límite" : "Supera el límite");
+      card.append(removeButton("steps", item.id)); target.append(card);
+    });
+  }
+  function renderMatches() {
+    const target = $("match-list"); clear(target, state.matches.length ? "" : "Todavía no hay escenarios guardados.");
+    state.matches.slice().reverse().forEach(item => {
+      const result = item.result;
+      const card = node("article", "data-card"); card.append(node("h3", "", item.name || "Escenario de partido"));
+      pair(card, "Victoria local", result.homePct.toFixed(1) + " %"); pair(card, "Empate", result.drawPct.toFixed(1) + " %");
+      pair(card, "Victoria visitante", result.awayPct.toFixed(1) + " %");
+      pair(card, "Goles medios", result.homeMean.toFixed(2) + " – " + result.awayMean.toFixed(2));
+      pair(card, "Simulaciones", number(result.runs)); card.append(removeButton("matches", item.id)); target.append(card);
+    });
+  }
   function renderRivals() {
     const target = $("rival-list"); clear(target, state.rivals.length ? "" : "Todavía no hay rivales analizados.");
     state.rivals.slice().reverse().forEach(item => {
@@ -185,7 +208,7 @@
       card.append(removeButton("rivals", item.id)); target.append(card);
     });
   }
-  function render() { renderHome(); renderClub(); renderPlayers(); renderYouth(); renderTraining(); renderRouteDraft(); renderRoutes(); renderRivals(); renderDeals(); }
+  function render() { renderHome(); renderClub(); renderPlayers(); renderYouth(); renderTraining(); renderRouteDraft(); renderRoutes(); renderRivals(); renderDeals(); renderSteps(); renderMatches(); }
 
   $("player-search").addEventListener("input", renderPlayers);
   $("promotion-form").elements.namedItem("asof").value = localToday();
@@ -229,6 +252,41 @@
     const factor = L.ageFactor(field(form, "age"));
     if (!result || factor === null) { show("sublevel-result", "Revisa los niveles y la edad.", true); return; }
     show("sublevel-result", "Faltan " + result.remaining.toFixed(2) + " niveles para la meta y " + result.nextVisible.toFixed(2) + " para el próximo nivel visible. Factor teórico de edad: " + factor.toFixed(4) + ".");
+  });
+  $("tsi-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const result = L.estimateSublevelFromTsi(field(form, "observed"), field(form, "low"), field(form, "high"), field(form, "tolerance"));
+    if (!result) { show("tsi-result", "Revisa los TSI: el valor de 0.9 debe ser mayor que el de 0.", true); return; }
+    if (!result.fits) {
+      show("tsi-result", "No encaja con esta referencia: " + (result.estimate === undefined ? "el TSI observado queda fuera del intervalo de referencia." : "la diferencia supera la tolerancia elegida."), true);
+      return;
+    }
+    show("tsi-result", "Subnivel aproximado: 0." + result.estimate + " · TSI estimado " + number(result.predicted) + " · diferencia " + (result.difference >= 0 ? "+" : "") + number(Math.round(result.difference)) + ". Esta cifra depende de que las dos referencias se hayan calculado con el mismo perfil.");
+  });
+  $("step-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const item = { id: uid(), name: field(form, "name"), buy: Number(field(form, "buy")), sell: Number(field(form, "sell")), fees: Number(field(form, "fees")), salary: Number(field(form, "salary")), weeks: Number(field(form, "weeks")), budget: Number(field(form, "budget")) };
+    const result = L.stepTrade(item.buy, item.sell, item.fees, item.salary, item.weeks, item.budget);
+    if (!result) { show("step-result", "Revisa los importes y la duración.", true); return; }
+    state.steps.push(item); save(); render();
+    show("step-result", (result.withinBudget ? "Dentro del presupuesto. " : "Supera el presupuesto. ") + "Beneficio neto previsto: " + number(result.net) + (result.roi === null ? "." : " · rentabilidad: " + result.roi.toFixed(1) + " %.") + " El precio de venta es una hipótesis.");
+    form.reset(); form.elements.namedItem("budget").value = "1000000";
+  });
+  $("match-form").addEventListener("submit", event => {
+    event.preventDefault(); const form = event.currentTarget;
+    const team = prefix => ({ mid: field(form, prefix + "Mid"), leftAttack: field(form, prefix + "AL"), centerAttack: field(form, prefix + "AC"), rightAttack: field(form, prefix + "AR"), leftDefense: field(form, prefix + "DL"), centerDefense: field(form, prefix + "DC"), rightDefense: field(form, prefix + "DR") });
+    const home = team("home"), away = team("away"), result = L.simulateMatch(home, away, field(form, "runs"), field(form, "home") === "true");
+    if (!result) { show("match-result", "Revisa las calificaciones y el número de simulaciones.", true); return; }
+    const name = field(form, "name") || "Escenario de partido";
+    state.matches.push({ id: uid(), name, home, away, result, homeAdvantage: field(form, "home") === "true" }); save(); renderMatches();
+    show("match-result", "Simulación completada con " + number(result.runs) + " partidos.");
+    const detail = $("match-detail"); detail.replaceChildren();
+    const metrics = [["Victoria local", result.homePct], ["Empate", result.drawPct], ["Victoria visitante", result.awayPct]];
+    metrics.forEach(([label, value]) => {
+      const block = node("div", "probability"); block.append(node("strong", "", value.toFixed(1) + " %"), node("span", "", label));
+      const track = node("div", "probability-track"), fill = node("span", ""); fill.style.width = Math.max(0, Math.min(100, value)) + "%"; track.append(fill); block.append(track); detail.append(block);
+    });
+    detail.append(node("p", "muted", "Goles medios del modelo: " + result.homeMean.toFixed(2) + " – " + result.awayMean.toFixed(2) + ". Las probabilidades fluctúan entre ejecuciones y no representan el motor oficial."));
   });
   $("route-meta").querySelector('[name="start"]').value = localToday();
   $("route-meta").querySelector('[name="start"]').addEventListener("change", renderRouteDraft);
@@ -301,7 +359,7 @@
       if (file.size > 10_000_000) throw new Error("La copia es demasiado grande.");
       const parsed = JSON.parse(await file.text());
       if (parsed.version !== 1 || !parsed.data || !Array.isArray(parsed.data.scouts) || !Array.isArray(parsed.data.plans) || !Array.isArray(parsed.data.deals)) throw new Error("Esta copia no tiene el formato esperado.");
-      state = { ...empty(), ...parsed.data, routes: Array.isArray(parsed.data.routes) ? parsed.data.routes : [], rivals: Array.isArray(parsed.data.rivals) ? parsed.data.rivals : [] }; save(); render(); show("backup-status", "Copia restaurada.");
+      state = { ...empty(), ...parsed.data, routes: Array.isArray(parsed.data.routes) ? parsed.data.routes : [], rivals: Array.isArray(parsed.data.rivals) ? parsed.data.rivals : [], steps: Array.isArray(parsed.data.steps) ? parsed.data.steps : [], matches: Array.isArray(parsed.data.matches) ? parsed.data.matches : [] }; save(); render(); show("backup-status", "Copia restaurada.");
     } catch (error) { show("backup-status", error.message || "No se pudo restaurar la copia.", true); }
     event.target.value = "";
   });

@@ -1,5 +1,5 @@
-const CACHE = "mi-hattrick-v4";
-const ASSETS = ["./", "./index.html", "./styles.css", "./club.css", "./logic.js", "./app.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "mi-hattrick-v5";
+const ASSETS = ["./", "./index.html", "./styles.css", "./club.css", "./modules.css", "./logic.js", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
